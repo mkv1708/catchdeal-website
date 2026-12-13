@@ -37,37 +37,38 @@ jobs:
         with:
           python-version: '3.12'
       # Code pushes deploy the existing validated catalogue. Refresh only on schedule
-      # or when explicitly requested through workflow_dispatch.
+      # or when explicitly requested through workflow_dispatch or [refresh-catalogue].
       - name: Install collector dependencies
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-catalogue]'))
         run: |
           python -m pip install -r collector/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Collect new catalogue and search index
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-catalogue]'))
         env:
           CI: 'true'
+          COLLECTION_BUDGET_SECONDS: '1080'
           PYTHONUNBUFFERED: '1'
         run: |
+          set -o pipefail
           mkdir -p staging
           cd staging
-          python ../collector/category_collector.py > catalogue.log 2>&1 &
+          (timeout --kill-after=15s 22m python -u ../collector/category_collector.py 2>&1 | tee catalogue.log) &
           catalogue_pid=$!
-          python ../collector/search_index_collector.py > search.log 2>&1 &
+          (timeout --kill-after=15s 22m python -u ../collector/search_index_collector.py 2>&1 | tee search.log) &
           search_pid=$!
           result=0
           wait "$catalogue_pid" || result=1
           wait "$search_pid" || result=1
-          cat catalogue.log search.log
           exit "$result"
       - name: Validate both fresh datasets before replacing published data
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-catalogue]'))
         run: |
           python scripts/validate_catalogue.py staging --baseline data
           cp staging/products.json data/products.json
           cp staging/search_index.json data/search_index.json
       - name: Record validated catalogue in this repository
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-catalogue]'))
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -85,7 +86,7 @@ jobs:
         with:
           path: _site
       - name: Keep failed collection diagnostics
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: failed-collection-${{ github.run_id }}
@@ -113,3 +114,4 @@ jobs:
       - name: Deploy validated website
         id: deployment
         uses: actions/deploy-pages@v4
+
