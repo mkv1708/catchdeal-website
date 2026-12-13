@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#173e37">
+  <meta name="description" content="Explore Phoenix's published product information and prepare a customer enquiry with an independent AI assistant built by Manikandan.">
+  <title>Phoenix Sales Assistant | Manikandan's Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat@2.6.0/dist/style.css" rel="stylesheet">
+  <style>
+    :root {color-scheme:light;--ink:#183b34;--muted:#61736b;--paper:#f6f7f2;--line:#dce3d9;--chat--color--primary:#235b4c;--chat--color--secondary:#235b4c;--chat--color-dark:#173e37;--chat--color-light:#f3f6f1;--chat--header--background:#173e37;--chat--header--color:#fff;--chat--heading--font-size:1.25rem;--chat--font-family:'DM Sans',sans-serif;--chat--message--font-size:.94rem;--chat--message--border-radius:14px;--chat--message--user--background:#235b4c;--chat--message--user--color:#fff;--chat--message--bot--background:#fff;--chat--message--bot--color:#183b34;--chat--border-radius:18px;--chat--spacing:1rem;--chat--input--font-size:16px;--chat--textarea--height:58px;--chat--input--send--button--color:#235b4c}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit}button{font:inherit}header{max-width:1280px;margin:auto;padding:25px 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:Manrope,sans-serif;font-size:18px;font-weight:800}.mark{width:32px;height:32px;background:var(--ink);border-radius:9px;display:grid;place-items:center;color:white;font-size:16px}.back{font-size:13px;color:var(--muted);text-decoration:none}.back:hover{text-decoration:underline}main{max-width:1280px;margin:auto;padding:40px 36px 24px;display:grid;grid-template-columns:1fr 1.04fr;gap:64px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.eyebrow span{width:7px;height:7px;border-radius:50%;background:#86a985}h1{font-family:Manrope,sans-serif;font-size:clamp(38px,4.2vw,62px);line-height:1.1;letter-spacing:-.055em;font-weight:600;margin:22px 0}h1 em{font-style:normal;color:#6d8d6b}.intro{font-size:16px;line-height:1.75;color:var(--muted);max-width:450px}.prompts{display:flex;flex-direction:column;gap:9px;margin:27px 0}.prompt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;display:flex;justify-content:space-between;gap:16px;cursor:pointer;color:var(--ink);font-size:13px;transition:background .15s,border-color .15s}.prompt:hover{background:#edf2e9;border-color:#8eab91}.prompt:focus-visible,a:focus-visible{outline:3px solid #8aab78;outline-offset:3px}.prompt span{color:#789478}.steps{display:flex;gap:17px;margin-top:27px;padding-top:22px;border-top:1px solid var(--line)}.step{font-size:11px;color:var(--muted);line-height:1.7;flex:1}.step strong{display:block;color:var(--ink);font-size:12px;font-weight:600}.number{font-size:10px;letter-spacing:.1em;color:#76906c;margin-bottom:5px}.panel{border:1px solid #d2ddd0;border-radius:22px;background:#fff;box-shadow:0 18px 65px #173e3710;overflow:hidden;min-width:0}.panel-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:#fff}.panel-title{font-size:12px;font-weight:700}.panel-label{font-size:10px;color:var(--muted);letter-spacing:.04em}#n8n-chat{height:590px;width:100%}#n8n-chat .chat-layout{border:0;border-radius:0}#n8n-chat .chat-header{padding:20px}#n8n-chat .chat-header p{font-size:12px;line-height:1.5}#n8n-chat .chat-message a{overflow-wrap:anywhere}#n8n-chat .chat-message{max-width:94%}.fallback{height:100%;display:flex;flex-direction:column;justify-content:center;padding:34px;text-align:center;background:#f3f6f1}.fallback h2{font:600 23px Manrope,sans-serif;margin:0 0 12px}.fallback p{font-size:14px;line-height:1.7;color:var(--muted);margin:0}.notice{padding:13px 18px;background:#fff;font-size:10px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line)}footer{max-width:1280px;margin:15px auto 0;padding:18px 36px 24px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:11px;line-height:1.7}footer a{text-underline-offset:3px}.toast{font-size:12px;color:var(--muted);min-height:20px;margin-top:10px}noscript p{padding:20px}
+    @media(min-width:1440px){main{padding-top:60px}}
+    @media(max-width:900px){main{gap:28px;padding:30px 22px;grid-template-columns:.85fr 1fr}header{padding:20px 22px}h1{font-size:42px}.steps{gap:10px}footer{padding:12px 22px 24px}}
+    @media(max-width:680px){header{padding:17px 18px}.brand{font-size:15px}.back{font-size:11px}main{grid-template-columns:1fr;padding:26px 18px 10px;gap:24px}h1{font-size:40px;margin:16px 0}.intro{font-size:14px;line-height:1.65}.prompts{margin:19px 0 0}.steps{display:none}#n8n-chat{height:65dvh;min-height:410px;max-height:650px}.panel{border-radius:18px}footer{flex-direction:column;gap:6px;padding:15px 18px 25px}.toast:empty{display:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="mark" aria-hidden="true">M</span>Manikandan <span style="color:#85917f;font-weight:400">/ Portfolio</span></a><a class="back" href="./">Back to CatchDeal ↗</a></header>
+  <main>
+    <section aria-labelledby="page-title">
+      <div class="eyebrow"><span aria-hidden="true"></span>Customer enquiry assistant</div>
+      <h1 id="page-title">From a question<br>to your <em>next project.</em></h1>
+      <p class="intro">Explore Phoenix's product range, find published company information, and prepare a quotation enquiry in one conversation.</p>
+      <div class="prompts" aria-label="Example questions">
+        <button class="prompt" type="button" data-prompt="What products does Phoenix supply?">Explore the product range <span aria-hidden="true">↗</span></button>
+        <button class="prompt" type="button" data-prompt="Why should I choose Phoenix for my project?">Why choose Phoenix? <span aria-hidden="true">↗</span></button>
+        <button class="prompt" type="button" data-prompt="I would like to request a quotation for my project.">Start a quotation enquiry <span aria-hidden="true">↗</span></button>
+      </div>
+      <p class="toast" id="prompt-status" role="status" aria-live="polite"></p>
+      <div class="steps"><div class="step"><div class="number">01 / EXPLORE</div><strong>Find product information</strong>Answers with source links.</div><div class="step"><div class="number">02 / CONFIRM</div><strong>Review your enquiry</strong>You approve the details.</div><div class="step"><div class="number">03 / RECEIVE</div><strong>Email acknowledgement</strong>Sent after confirmation.</div></div>
+    </section>
+    <section class="panel" aria-label="Phoenix assistant conversation">
+      <div class="panel-top"><span class="panel-title">Phoenix Sales Assistant</span><span class="panel-label">Built by Manikandan</span></div>
+      <div id="n8n-chat"><div class="fallback" id="chat-status" role="status"><h2>Your conversation starts here.</h2><p>The assistant is being connected. Please check back shortly.</p></div></div>
+      <div class="notice">Independent portfolio project using Phoenix's public information. Enquiries are stored by this assistant; they are not forwarded to Phoenix. An acknowledgement is not a quotation. Share contact details only if you want to record an enquiry.</div>
+    </section>
+  </main>
+  <footer><span>Designed and built by Manikandan · Powered by n8n</span><a href="https://phoenixdubai.com/" target="_blank" rel="noopener noreferrer">View Phoenix's official website ↗</a></footer>
+  <noscript><p>Please enable JavaScript to use the chat. Product information is also available on <a href="https://phoenixdubai.com/">Phoenix's official website</a>.</p></noscript>
+  <script type="module">
+    // Public Chat Trigger endpoint only. Never put API keys or passwords here.
+    const CHAT_URL = 'https://mani-phoenix-demo.app.n8n.cloud/webhook/a89b2b75-6c07-421e-9369-65e354426c1d/chat';
+    const chatHost = document.getElementById('n8n-chat');
+    const promptStatus = document.getElementById('prompt-status');
+    let ready = false;
+    document.querySelectorAll('[data-prompt]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const prompt = button.dataset.prompt;
+        if (ready) {
+          const input = chatHost.querySelector('textarea');
+          if (input) {
+            const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+            setter.call(input, prompt);
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+            input.focus();
+            input.scrollIntoView({block:'nearest'});
+            promptStatus.textContent = 'Question added to the chat. Press send when ready.';
+            return;
+          }
+        }
+        try {await navigator.clipboard.writeText(prompt);promptStatus.textContent='Question copied. Paste it into the chat when available.';}
+        catch {promptStatus.textContent=prompt;}
+      });
+    });
+    if (CHAT_URL) {
+      try {
+        const url = new URL(CHAT_URL);
+        if(url.protocol !== 'https:' || url.pathname.includes('webhook-test')) throw Error('A production HTTPS Chat URL is required.');
+        const {createChat} = await import('https://cdn.jsdelivr.net/npm/@n8n/chat@2.6.0/dist/chat.bundle.es.js');
+        chatHost.replaceChildren();
+        createChat({webhookUrl:CHAT_URL,target:'#n8n-chat',mode:'fullscreen',loadPreviousSession:false,showWelcomeScreen:false,enableStreaming:false,allowFileUploads:false,initialMessages:['Hello! Welcome to Phoenix. How can I help you today?'],i18n:{en:{title:'Let’s talk about your project.',subtitle:'Product information and quotation enquiries',footer:'',getStarted:'New conversation',inputPlaceholder:'Ask about a product or your project…'}}});
+        ready = true;
+      } catch(error) {
+        chatHost.innerHTML='<div class="fallback" role="alert"><h2>Chat is temporarily unavailable.</h2><p>Please refresh the page and try again. You can also explore product information on Phoenix’s official website.</p></div>';
+        console.error('Assistant could not initialise:',error);
+      }
+    }
+  </script>
+</body>
+</html>
