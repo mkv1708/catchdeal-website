@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from datetime import datetime, timezone
 from urllib.parse import quote_plus
 
@@ -51,6 +52,8 @@ SEARCH_TERMS = [
     "chocolate", "dry fruits", "coffee", "tea", "snacks"
 ]
 
+COLLECTION_BUDGET_SECONDS = int(os.getenv("COLLECTION_BUDGET_SECONDS", "1080"))
+
 IS_CI = os.getenv("CI", "").lower() == "true"
 
 
@@ -60,12 +63,12 @@ def clean_text(value):
 
 def collect_term(page, term):
     url = f"https://www.amazon.in/s?k={quote_plus(term)}"
-    response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(1800)
+    response = page.goto(url, wait_until="domcontentloaded", timeout=15000)
+    page.wait_for_timeout(500)
 
     cards = page.locator('div[data-component-type="s-search-result"]')
     try:
-        cards.first.wait_for(state="visible", timeout=5000)
+        cards.first.wait_for(state="visible", timeout=3000)
     except Exception:
         print(f"  No result cards: status={response.status if response else 'unknown'}, title={page.title()!r}")
         return []
@@ -107,6 +110,8 @@ def collect_term(page, term):
 
 def collect_entries(page, terms):
     entries = {}
+    deadline = time.monotonic() + COLLECTION_BUDGET_SECONDS
+    consecutive_failures = 0
     # Retry only empty/failed searches, once, after the first pass. This gives
     # slow result pages another chance without repeatedly fetching successes.
     for attempt in range(2):
@@ -114,16 +119,25 @@ def collect_entries(page, terms):
         if not missing:
             break
         for number, term in enumerate(missing, 1):
+            if time.monotonic() >= deadline:
+                print("Collection deadline reached; validating completed searches only.")
+                return entries
             print(f"[pass {attempt + 1}, {number}/{len(missing)}] Searching: {term}")
             try:
                 results = collect_term(page, term)
                 if results:
+                    consecutive_failures = 0
                     entries[term] = results
                     print(f"  Found {len(results)} products")
                 else:
+                    consecutive_failures += 1
                     print("  No valid products")
             except Exception as error:
+                consecutive_failures += 1
                 print(f"  Search failed: {error}")
+            if consecutive_failures >= 8:
+                print("Stopping after eight consecutive failed searches; existing data remains protected by validation.")
+                return entries
     return entries
 
 
@@ -132,6 +146,8 @@ def main():
         browser = p.chromium.launch(headless=IS_CI)
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
         page = context.new_page()
+        page.set_default_timeout(1200)
+        page.set_default_navigation_timeout(15000)
         entries = collect_entries(page, SEARCH_TERMS)
         browser.close()
 
@@ -149,4 +165,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
