@@ -36,13 +36,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # Code pushes deploy the existing validated catalogue. Refresh only on schedule
+      # or when explicitly requested through workflow_dispatch.
       - name: Install collector dependencies
-        if: github.event_name != 'workflow_dispatch' || inputs.refresh
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         run: |
           python -m pip install -r collector/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Collect new catalogue and search index
-        if: github.event_name != 'workflow_dispatch' || inputs.refresh
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         env:
           CI: 'true'
           PYTHONUNBUFFERED: '1'
@@ -59,13 +61,13 @@ jobs:
           cat catalogue.log search.log
           exit "$result"
       - name: Validate both fresh datasets before replacing published data
-        if: github.event_name != 'workflow_dispatch' || inputs.refresh
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         run: |
           python scripts/validate_catalogue.py staging --baseline data
           cp staging/products.json data/products.json
           cp staging/search_index.json data/search_index.json
       - name: Record validated catalogue in this repository
-        if: github.event_name != 'workflow_dispatch' || inputs.refresh
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
