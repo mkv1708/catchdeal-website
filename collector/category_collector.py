@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import re
 from datetime import datetime, timezone
 
@@ -32,6 +33,8 @@ CATEGORY_POOL = [
     {"id": "shoes-handbags", "label": "Shoes & Handbags", "icon": "👟", "url": "https://www.amazon.in/gp/bestsellers/shoes"},
     {"id": "grocery", "label": "Grocery & Gourmet Foods", "icon": "🛒", "url": "https://www.amazon.in/gp/bestsellers/grocery"},
 ]
+
+COLLECTION_BUDGET_SECONDS = int(os.getenv("COLLECTION_BUDGET_SECONDS", "1080"))
 
 IS_CI = os.getenv("CI", "").lower() == "true"
 
@@ -109,17 +112,19 @@ def extract_product(container, asin, category):
     }
 
 
-def collect_category(page, category, global_asins):
+def collect_category(page, category, global_asins, deadline=None):
     best = []
 
     for attempt in range(1, RETRIES_PER_CATEGORY + 1):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         print(f"  Attempt {attempt}/{RETRIES_PER_CATEGORY}")
         try:
-            page.goto(category["url"], wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(3000)
-            for _ in range(6):
+            page.goto(category["url"], wait_until="domcontentloaded", timeout=15000)
+            page.wait_for_timeout(1200)
+            for _ in range(3):
                 page.mouse.wheel(0, 1500)
-                page.wait_for_timeout(600)
+                page.wait_for_timeout(300)
 
             links = page.locator('a[href*="/dp/"]')
             category_asins = set()
@@ -129,6 +134,8 @@ def collect_category(page, category, global_asins):
                 if len(found) >= MAX_PRODUCTS_PER_CATEGORY:
                     break
 
+                if deadline is not None and time.monotonic() >= deadline:
+                    break
                 link = links.nth(index)
                 try:
                     asin = extract_asin(link.get_attribute("href") or "")
@@ -179,11 +186,17 @@ def main():
         browser = p.chromium.launch(headless=IS_CI)
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
         page = context.new_page()
+        page.set_default_timeout(1200)
+        page.set_default_navigation_timeout(15000)
 
+        deadline = time.monotonic() + COLLECTION_BUDGET_SECONDS
         for category in CATEGORY_POOL:
+            if time.monotonic() >= deadline:
+                print("Collection deadline reached; validating completed categories only.")
+                break
             print("\n" + "-" * 60)
             print(f"Checking Best Sellers: {category['label']}")
-            products = collect_category(page, category, set())
+            products = collect_category(page, category, set(), deadline)
             if len(products) < MIN_PRODUCTS_PER_CATEGORY:
                 print(f"Skipping category: only {len(products)} valid products")
                 continue
@@ -291,4 +304,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
